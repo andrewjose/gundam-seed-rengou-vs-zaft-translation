@@ -407,7 +407,7 @@ def fix_133():
         sq[t] = help_piece(cv, x, y, w, h, t)
     commit('133_help', f, data, pics, k, cv, before, 'pic6 help words 2_0 style ' + json.dumps(sq))
     k = 8; p = pics[k]; cv = gimcodec.rgba(p).copy(); before = cv.copy()
-    cv[79:102, 0:128] = 0
+    cv[82:102, 0:128] = 0            # row 82 up: rows 62-81 are the "SELECT" of the heading (v0.4.8)
     sq8 = {}
     for i, t in enumerate(('Move', 'Enter', 'Back', 'OK')):
         sq8[t] = help_piece(cv, 32 * i, 80, 32, 20, t)

@@ -1,4 +1,4 @@
-# Gundam SEED: Rengou vs. Z.A.F.T. Portable — English fan translation (v0.4.7)
+# Gundam SEED: Rengou vs. Z.A.F.T. Portable — English fan translation (v0.4.8)
 
 An English translation patch for the Japanese PSP game **Kidou Senshi Gundam SEED: Rengou vs. Z.A.F.T. Portable**
 (game ID **ULJM05238**), built from your own copy of the game.
@@ -9,7 +9,7 @@ from your own legally obtained copy and stays in the git-ignored `work/` folder.
 
 | | |
 |---|---|
-| Status | v0.4.7 — playable start to finish in **PPSSPP** (emulator only: v0.4.4+ use the unsigned EBOOT; the v0.4.3 signing step for CFW/HEN PSP and Vita has to be rerun) |
+| Status | v0.4.8 — playable start to finish in **PPSSPP** (emulator only: v0.4.4+ use the unsigned EBOOT; the v0.4.3 signing step for CFW/HEN PSP and Vita has to be rerun) |
 | Translated | 300 mission files (names, objectives, briefings), 257 unit descriptions, ~1000 EBOOT strings (menus, memory-stick messages, network text, battle dialogue, tutorial captions, unit/pilot names), ~113 menu/HUD pictures plus the v0.4.4–v0.4.6 polish (help bars, Options, VS. SETTINGS, Pause > Buttons, ad hoc lobby and link screens as whole English sentences, English copyright line), select-screen label models |
 | Engine work | proportional font for the system text renderer, variable-width text for name tags, pilot-select names, message boxes, battle dialogue and tutorial captions, real-width centring/fitting for the mission info panel and network/lobby messages (item C) |
 
@@ -71,9 +71,9 @@ without item C (for bisecting a display problem).
 
 ### What is automated and what is not
 
-| Step | Automated | Reproduces the released v0.4.6 build |
+| Step | Automated | Reproduces the tested build |
 |---|---|---|
-| EBOOT (strings + all code patches) | yes | **byte-exact** — checked against MD5 `c0331d1f7f5bb7dbc74c8551646f6375` (v0.4.6 stage `d8de64db99dae4ad07e8cae7bbf56bd2`) (v0.4.1 stage `1667c483…` on the way) |
+| EBOOT (strings + all code patches) | yes | expected MD5 for v0.4.8 `53ad936b1d7cb1ed680de802417f3baf` (the full `build.py` run has **not** been repeated for v0.4.8); earlier stages: v0.4.7 `c0331d1f7f5bb7dbc74c8551646f6375`, v0.4.6 `d8de64db99dae4ad07e8cae7bbf56bd2` (v0.4.1 stage `1667c483…` on the way) |
 | Mission text (AFS 174–473), unit text AFS 172/173 | yes | byte-exact |
 | Label models (AFS 12, 140), pilot-name glyph sheets (AFS 2, 11, 124, 129, 130, 134, 135, 137, 138) | yes | byte-exact (with the font versions above) |
 | ~113 menu/HUD pictures, glyph bases and the v0.4.4–v0.4.6 polish rounds | yes | 1,723 of 1,737 archive entries byte-exact; 13 picture entries differ in a few anti-aliased pixels (≤ 1.8 % of one picture) because the tested build was made in incremental passes; the xdata step prints the comparison. The X_DATA MD5 is therefore not reproduced (docs/technical.md §7) |
@@ -82,7 +82,10 @@ without item C (for bisecting a display problem).
 | Playtesting | **manual** | — |
 | Re-signing the EBOOT, English XMB title, EBOOT.PBP | yes, as a post-step (`tools/psp/psp_hw.py`, needs sign_np) | v0.4.3 only; not rerun on the v0.4.4+ EBOOT yet |
 
-### From a finished v0.4.6 image
+### From a finished v0.4.6 or v0.4.7 image
+
+`python3 build/update_v047_to_v048.py v047.iso jp.iso out.iso --workdir work` applies only the v0.4.8 changes; it takes the untouched
+pixels of two pictures from the original disc. The tested v0.4.8 was made this way (ISO MD5 `85cddc0cef68096477f269189442b87c`).
 
 `python3 build/update_v046_to_v047.py v046.iso out.iso --workdir work` applies only the v0.4.7 changes. This is how the tested v0.4.7
 was made (ISO MD5 `f8f976d88d56c5e1f8f0ac9f9a7b0fcf`); the full `build.py` run has not been repeated for v0.4.7 yet.
@@ -124,7 +127,7 @@ prints the changed byte ranges for `tools/chd/chdsplice.py`. A CHD is for emulat
 build/build.py          one-command pipeline
 gseed/                  shared helpers: config/paths, font lookup, hash-verified patching
 patches/eboot_v041.json EBOOT code/data patch (runs verified by SHA-1 of the bytes they replace)
-patches/release_v046_xdata.json  SHA-1 of every AFS entry of the tested v0.4.6 X_DATA (reproducibility report)
+patches/release_v048_xdata.json  SHA-1 of every AFS entry of the tested v0.4.8 X_DATA (reproducibility report)
 patches/stages/         developer stage (v0.3.2 EBOOT) for regenerating the VWF patches
 translations/           English text only, keyed by AFS index/slot, file offset or SHA-1
 tools/core              AFS reader, mission parser, ISO patching (ISO9660 record relocation)
@@ -139,23 +142,23 @@ tools/psp               PARAM.SFO title, EBOOT signing and EBOOT.PBP packaging (
 scripts/                fetch_fonts.sh, scrub_check.sh (pre-publish check)
 ```
 
-## Known issues (v0.4.7)
+## Known issues (v0.4.8)
 
-- **Emulator only:** v0.4.4–v0.4.7 were built and tested with the unsigned decrypted EBOOT. Rerunning the v0.4.3
+- **Emulator only:** v0.4.4–v0.4.8 were built and tested with the unsigned decrypted EBOOT. Rerunning the v0.4.3
   signing / EBOOT.PBP step (`tools/psp/psp_hw.py`) on the v0.4.6 EBOOT has not been done or tested yet.
 
 - Real hardware not tested yet: the signed ISO and EBOOT.PBP boot in PPSSPP; reports from CFW/HEN PSPs and Vita
   Adrenaline are welcome. A PSP on stock firmware cannot run them.
-- Battle dialogue (the comments on the result screen) and tutorial captions (attract demo) have been seen in play; most of the ~690
-  lines were only read from the file.
+- On-screen check for v0.4.8: all but 122 strings (110 apparently unused) and 12 pictures were seen, mostly by forcing the screen (making the
+  game show the text on demand), so most were not met in ordinary play.
 - Ad Hoc multiplayer untested.
 - Unit/pilot name tags are limited to 8 characters, so some names are abbreviated.
 - Saves made with the Japanese version show wrong letters in player names entered in kana.
 - The title-screen copyright picture is English since v0.4.4; the copyright string in the EBOOT (id 958) is still Japanese.
-- Ad Hoc lobby, VS prompts and link-battle screens were rebuilt in v0.4.4–v0.4.6 but only checked statically.
+- Ad Hoc lobby, VS prompts and network messages were checked on screen, but without a second console.
 - ZAFT-side unit descriptions ("New unit received...", upgrade notes; AFS 173) were blank in v0.4.1 because of an
-  insertion bug, and are fixed in v0.4.2. The fix is checked byte-for-byte but these messages have not yet been seen
-  in play (they appear when a ZAFT unit is unlocked or upgraded in Mission mode).
+  insertion bug, and are fixed in v0.4.2. The fix is checked byte-for-byte and all of these messages were shown on
+  the Change MS screen for v0.4.8.
 
 ## Credits
 

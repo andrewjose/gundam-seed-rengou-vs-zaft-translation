@@ -155,6 +155,15 @@ special case that skipped two dead keys. The voicing keys (which turn *ka* into 
 list; that list was filled with a value no letter has. Trade-off: symbols such as "&" now live where kanji were, so a name typed with
 kanji in the Japanese version shows symbols or blanks.
 
+**Checking the text on screen (v0.4.8).** In short, all but 122 strings (110 apparently unused) and 12 pictures were seen, mostly by forcing the screen. Reading the files cannot show whether a line fits: only the game's own drawing code decides that.
+So for v0.4.8 the running game was driven like a UI test. A saved emulator state puts it on a screen; a script then writes a new pointer
+(or calls the game's own "show this message" routine) so that the next line appears there, takes a screenshot and checks it: text inside
+its box, nothing clipped, expected width, not the same picture as before. Pictures are proven the other way round: blank the picture's
+memory, take the frame again, and the pixels that changed are the ones it draws. A person still reads the contact sheets. The main
+traps were false alarms of our own making: overwriting a string while the game is still drawing it gives mixed text, so each
+write goes to a second buffer first. This found five faults that file checks had passed, for example a letter "T" on the wrong row,
+because the redraw had assumed one tall label where the game cuts two sprites from the sheet.
+
 ## 5. Putting it back on the disc
 
 The rebuilt archive can be larger than the original because recompressed files change size. The ISO filesystem

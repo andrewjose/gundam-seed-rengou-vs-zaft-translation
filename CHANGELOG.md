@@ -2,6 +2,20 @@
 
 All versions were tested in PPSSPP (1.20.4) on the user's PC unless noted.
 
+## v0.4.8
+Fixes from an on-screen check of the text lines and text pictures: all but 122 strings (110 apparently unused) and 12 pictures were seen, mostly by forcing the screen.
+- **Total Result Report** (AFS 135 sub 1 pic 0, shown after a campaign): the labels are redrawn inside their real sprite boxes. Before, the
+  "T" of "Total Points" sat on the Play Time row, the tops of the small digits and "%" were cut off and parts of the panel were blank.
+- **LEVEL SELECT** (new mission game, AFS 133 sub 1 pic 8): the bottom edge of the word SELECT was cut off; the v0.4.4 help-word rounds had
+  cleared three rows too many (`fixes.py`, `fixes2.py`).
+- **Versus loading screen**: pilot names are no longer letter-spaced ("K i r a"), and "Gunner ZAKU Warrior (Lunamaria)" no longer
+  runs into the pilot name.
+- **Memory-stick messages** (11 strings, 12 messages): a second line that continues the sentence starts in lower case
+  ("Because sleep mode started, / saving was canceled.").
+- EBOOT stage `tools/eboot/insert_v048.py`; picture spec `tools/images/specs/135_1.json`; first cleared row in `polish/fixes.py` and `fixes2.py`. Made from the tested v0.4.7 image with
+  `build/update_v047_to_v048.py`; in the from-scratch route only the EBOOT stage is new, and that route was NOT run again.
+  ISO MD5 `85cddc0cef68096477f269189442b87c`; X_DATA MD5 `1915ed327523ffcf473952634a266924`; EBOOT MD5 `53ad936b1d7cb1ed680de802417f3baf`. Emulator only (unsigned EBOOT). Tested headlessly in PPSSPP 1.20.4.
+
 ## v0.4.7
 - **Generic pilots** read "EA Soldier", "Orb Soldier", "ZAFT Soldier" on SELECT A PILOT and VS. SELECT (the last word was still
   a Japanese picture): textures AFS 11_1 / 124_1 / 129_1, PMF2 `sel11_k72`, `selvs01_k72`.

@@ -1,4 +1,4 @@
-# Technical reference (v0.4.7)
+# Technical reference (v0.4.8)
 
 For ROM hackers who want to study or reproduce the work. Target: ULJM05238 (retail ISO MD5
 `0d4dd06ba223f7ff60e05d9f61483905`). Engineer-level explanations are in [engineering.md](engineering.md).
@@ -278,9 +278,29 @@ skipped keys (7,1) and (7,3); 0x0898CC38 `bne` -> `b`. Start column: 0x0898AECC,
 page 0x08AB1294 (file 0x2AD2E8) is 15 cells per row; symbols use rows 0-3, columns 10-13; digits were already row 6. Widths: tables G1/G2/T18
 (file 0x1D2C10/78/E0), same indices. `kXX_2d` quads 14/15 (grey) and 4 (cyan) are coloured by vertex colour (4444).
 *Generic pilots.* Name tables hold `X #0`; `#n` -> code 0x80|n, drawn as object k72 (0x0899D4C4).
-*Test RAM.* 0x08F2DA04 own force gauge, 0x08F2DA24 enemy gauge (0 = instant win in ordinary fights; not in TARGET phases, whose kill counter is u8 0x08F2D9D3); unit HP floats at 0x092449F0 + n*0x4A20.
+*Test RAM.* 0x08F2DA04 own force gauge, 0x08F2DA24 enemy gauge (0 = instant win in ordinary Arcade fights; not in TARGET phases, whose kill counter is u8 0x08F2D9D3); unit HP floats at 0x092449F0 + n*0x4A20.
 *PIC0.PNG* sector 22176, slot 32,768 bytes, 25,352 used; size updated in the /PSP_GAME record.
 The square beside the CONTINUE? digit is object `over_co025` of untouched AFS 1678 (original art, not checked against the original disc).
+
+### 5.2 v0.4.8 (`tools/eboot/insert_v048.py`, `tools/images/specs/135_1.json`, `build/update_v047_to_v048.py`)
+*Strings.* First letter to lower case at file 0x21BB58, 0x21BC28, 0x21BCC4, 0x21BCF0, 0x21BE64, 0x21BF3C, 0x21C0C4, 0x21C104, 0x21C224, 0x21C304,
+0x21C498. 0x21BB58 is used by two messages.
+*Full-width names in the system font.* Renderer 0x088D2330: `jal 0x08979B1C` (SJIS -> UCS-2) at 0x088D23B0 -> 16-word stub at 0x089D7314
+(file 0x1D3368, cave after item C): 0xFF01-0xFF5E minus 0xFEE0, 0x3000 -> 0x20. The stub saves `ra` BEFORE the jal; the first version stored it
+in the delay slot, where jal has already changed it, and hung on the versus loading screen.
+*Versus loading list.* 0x088CDFDC `jal strlen` -> 0x089D723C (item C's VW_BLEN): suit names over 192 px are shrunk by the byte count.
+*Total Result Report.* AFS 135 sub 1 pic 0 is cut into sprites by PMF2 135 sub 0; labels and small digits sit closer together than the v0.3 spec
+assumed. The spec now has one region per sprite, drawn on the original sheet.
+*LEVEL SELECT.* AFS 133 sub 1 pic 8: PMF2 `selmi02_si23` cuts "SELECT" from rows 60-84; rows 79-81 had been cleared. The updater copies them from the
+original sheet by nearest palette colour (the palettes differ).
+*Finding such damage.* Compare each sheet with the original: an original shape whose pixels are intact on one side and gone beyond a straight cut was
+clipped by a redraw. Run over all sheets, this flags 135_1, 133_1 pic 8 and four spots that no sprite samples or that are one pixel.
+*Forcing screens (RAM, for tests).* Mission file 0x09237800, pointer table via +0xC. Unit messages 0x09691000 + 8*idx (getter 0x088DCF44).
+Result comment slots 0x08ECA0EA (0x1E bytes: FE + pointer; +0x78 progress, +0x7C line count). Message table 0x08A207B4. Name converter
+0x089BE0D4 -> unit base 0x09244800 / 0x09249220 +0x2FC codes, +0x2D9 count. Versus set-up *(0x08AC27F0)+0x50+24*slot suit id. Network box
+0x08AC2B54 id with 0x09B66FB0 = 1. Tutorial caption 0x089C1788(topic, step). Unlock notice 0x089B3048(1, 0/1). Archive loader 0x0884A90C (a0 = AFS index).
+Mission module 0x08F2A560: u8 +0 main state (5 = unused SELECT STAGE screen, 15 = Change MS, 17 = credits, 18 = Total Result), +2 sub state.
+107 half-width names in the EBOOT (file 0x21909C-0x219F90) have no pointer and no code reference: the game never draws them.
 
 ## 6. ISO and CHD
 
@@ -372,12 +392,14 @@ python3 tools/images/polish/pmfuse.py 2 0                    # every quad of a P
 - Locating a layout table for the Arcade phase banner pieces (2_15): none found (no PMF2 quad match), so the pieces
   were reworded inside their own rects.
 
+- Saving `ra` in the delay slot of the hooked `jal` (first v0.4.8 stub): endless loop on the versus loading screen.
+- Forcing text by overwriting a live string: the screen shows a mix of old and new text; write to a second buffer and switch the pointer.
+- Showing the placeholder cut-ins (AFS 1486-1489, 1525-1528) by swapping archive entries or pilot ids: the pilot's own cut-in still appears.
+
 ## 10. Known issues
 
-v0.4.4–v0.4.6 images use the unsigned decrypted EBOOT (emulator only) until the §6.1 signing step is rerun and
-tested; battle dialogue (690 lines, triggered at battle start by 0x0898700C from the battle-scene init 0x088C3BCC)
-and tutorial captions not yet seen in actual play; Ad Hoc untested (the lobby and link screens changed in v0.4.4–
-v0.4.6 were checked statically); name tags ≤ 8 characters (the Morassim tag reads "Morasim"); kana names from Japanese
+v0.4.4–v0.4.8 images use the unsigned decrypted EBOOT (emulator only) until the §6.1 signing step is rerun and
+tested; Ad Hoc untested with a second console (its messages were checked on screen in v0.4.8, five wait lines only partly); name tags ≤ 8 characters (the Morassim tag reads "Morasim"); kana names from Japanese
 saves show wrong letters (kana cells now hold Latin glyphs); EBOOT string 958 (copyright) untranslated, the title-screen
 copyright picture is English since v0.4.4; item A's screen unverified; signed EBOOT/PBP untested on hardware;
 the X_DATA is not MD5-reproducible from this repo (§7).

@@ -6,77 +6,132 @@
    "defaults": {
     "fname": "sans",
     "size": 11,
-    "align": "center"
+    "align": "left"
    },
    "regions": [
     {
      "box": [
-      2,
+      1,
       55,
-      41,
+      43,
       68
      ],
-     "en": "Clear"
+     "erase_box": [
+      0,
+      54,
+      44,
+      68
+     ],
+     "en": "Clear",
+     "align": "left"
     },
     {
      "box": [
-      47,
+      45,
       55,
-      98,
+      99,
       68
      ],
-     "en": "Sorties"
+     "erase_box": [
+      44,
+      54,
+      100,
+      68
+     ],
+     "en": "Sorties",
+     "align": "left"
     },
     {
      "box": [
       101,
       55,
-      165,
+      167,
       68
      ],
-     "en": "Successes"
+     "erase_box": [
+      100,
+      54,
+      168,
+      68
+     ],
+     "en": "Successes",
+     "align": "left"
     },
     {
      "box": [
-      167,
+      169,
       55,
       247,
       68
      ],
-     "en": "Total Missions"
+     "erase_box": [
+      168,
+      54,
+      248,
+      68
+     ],
+     "en": "Total Missions",
+     "align": "left"
     },
     {
      "box": [
       1,
       69,
-      59,
+      67,
       82
      ],
-     "en": "Success %"
+     "erase_box": [
+      0,
+      68,
+      68,
+      82
+     ],
+     "en": "Success %",
+     "align": "left"
     },
     {
      "box": [
-      60,
       69,
-      136,
-      82
-     ],
-     "en": "Play Time"
-    },
-    {
-     "box": [
-      137,
       69,
-      211,
+      143,
       82
      ],
-     "en": "Total Points"
+     "erase_box": [
+      68,
+      68,
+      144,
+      82
+     ],
+     "en": "Play Time",
+     "align": "left"
     },
     {
      "box": [
-      213,
+      145,
+      69,
+      215,
+      82
+     ],
+     "erase_box": [
+      144,
+      68,
+      216,
+      82
+     ],
+     "en": "Total Points",
+     "align": "left"
+    },
+    {
+     "box": [
+      217,
       69,
       243,
+      82
+     ],
+     "erase_box": [
+      216,
+      68,
+      244,
       82
      ],
      "en": "h",
@@ -84,28 +139,48 @@
     },
     {
      "box": [
-      0,
+      1,
       83,
       115,
-      98
+      96
      ],
-     "en": "Final Pilot Rank"
+     "erase_box": [
+      0,
+      82,
+      116,
+      96
+     ],
+     "en": "Final Pilot Rank",
+     "align": "left"
     },
     {
      "box": [
       117,
       83,
       191,
-      98
+      96
      ],
-     "en": "Final MS"
+     "erase_box": [
+      116,
+      82,
+      192,
+      96
+     ],
+     "en": "Final MS",
+     "align": "left"
     },
     {
      "box": [
-      216,
+      221,
       83,
+      235,
+      96
+     ],
+     "erase_box": [
+      220,
+      82,
       236,
-      98
+      96
      ],
      "en": "m",
      "align": "center"

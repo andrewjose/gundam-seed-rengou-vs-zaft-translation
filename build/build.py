@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the English patch v0.4.7 of Kidou Senshi Gundam SEED: Rengou vs. Z.A.F.T. Portable (ULJM05238)
+"""Build the English patch v0.4.8 of Kidou Senshi Gundam SEED: Rengou vs. Z.A.F.T. Portable (ULJM05238)
 from YOUR OWN files. Nothing from the game is stored in this repository.
 
     python3 build/build.py --iso <your ULJM05238.iso> --eboot-dump <decrypted EBOOT.BIN> --workdir work [--chd]
@@ -8,7 +8,8 @@ Steps (run all, or a subset with --steps a,b,c):
   extract  copy X_DATA.BIN out of the ISO into <work>/iso/ (verifies the ISO MD5 unless --skip-md5)
   eboot    insert translations/eboot_strings.json, apply patches/eboot_v041.json  -> <work>/stage/eboot_v041.elf
            then translations/eboot_strings_v044.json + item C (tools/vwf/itemC)   -> <work>/stage/eboot_v046.elf
-           then the v0.4.7 changes (tools/eboot/insert_v047.py)                     -> <work>/stage/EBOOT.BIN
+           then the v0.4.7 changes (tools/eboot/insert_v047.py)                     -> <work>/stage/eboot_v047.elf
+           then the v0.4.8 changes (tools/eboot/insert_v048.py)                     -> <work>/stage/EBOOT.BIN
   text     missions (AFS 174-473) + unit descriptions (AFS 172/173)                -> <work>/afs_new/
   unpack   unpack + LZ-decompress every AFS entry                                    -> <work>/xd_out/
   glyph    label models (AFS 12/140) + pilot-name glyph sheets (2,11,124,...)       -> <work>/glyph/afs/
@@ -19,7 +20,7 @@ Steps (run all, or a subset with --steps a,b,c):
   iso      copy the ISO and patch X_DATA.BIN, EBOOT.BIN, PIC0.PNG into the copy    -> <work>/out/*.iso
   chd      (with --chd) convert the patched ISO to CHD v5 and verify it              -> <work>/out/*.chd
 
-The EBOOT step is exact: the result is checked against the MD5 of the tested v0.4.7 EBOOT (and the v0.4.1 stage on the
+The EBOOT step is exact: the result is checked against the MD5 of the tested v0.4.8 EBOOT (and the v0.4.1 stage on the
 way). Mission and unit text are byte-exact. The graphics steps regenerate the pictures from fonts on your machine;
 they match the tested build visually but not entirely byte-for-byte (see docs/technical.md, "Reproducibility").
 """
@@ -34,7 +35,8 @@ EBOOT_V046_MD5 = 'd8de64db99dae4ad07e8cae7bbf56bd2'   # decrypted EBOOT of v0.4.
 EBOOT_V046_NOC_MD5 = 'de002b7995f74c00c501d94108b51236'   # same without item C (--no-itemC, for bisecting)
 EBOOT_V047_MD5 = 'c0331d1f7f5bb7dbc74c8551646f6375'   # v0.4.7: v0.4.6 + insert_v047.py
 EBOOT_V047_NOKB_MD5 = 'b126248d7dacf9abaa69577c19f41319'   # same with --no-keyboard
-VERSION = 'v0.4.7'
+EBOOT_V048_MD5 = '53ad936b1d7cb1ed680de802417f3baf'   # v0.4.8: v0.4.7 + insert_v048.py
+VERSION = 'v0.4.8'
 
 def md5(path):
     h = hashlib.md5()
@@ -99,10 +101,15 @@ def main():
         s3 = os.path.join(W, 'stage', 'eboot_v046.elf')
         run(env, tool('eboot', 'insert_v044.py'), s2, s3, *(['--no-itemC'] if a.no_itemC else []))
         assert md5(s3) == (EBOOT_V046_NOC_MD5 if a.no_itemC else EBOOT_V046_MD5), 'v0.4.6 EBOOT stage MD5 mismatch'
-        run(env, tool('eboot', 'insert_v047.py'), s3, fin, *(['--no-keyboard'] if a.no_keyboard else []))
+        s4 = os.path.join(W, 'stage', 'eboot_v047.elf')
+        run(env, tool('eboot', 'insert_v047.py'), s3, s4, *(['--no-keyboard'] if a.no_keyboard else []))
         want = EBOOT_V047_NOKB_MD5 if a.no_keyboard else EBOOT_V047_MD5
-        assert a.no_itemC or md5(fin) == want, 'final EBOOT MD5 mismatch'
-        print('  EBOOT.BIN MD5 %s%s' % (md5(fin), '' if a.no_itemC else ' (as expected for %s)' % VERSION))
+        assert a.no_itemC or md5(s4) == want, 'v0.4.7 EBOOT stage MD5 mismatch'
+        if a.no_itemC: shutil.copyfile(s4, fin); print('  v0.4.8 changes left out: they use item C')
+        else:
+            run(env, tool('eboot', 'insert_v048.py'), s4, fin)
+            assert a.no_keyboard or md5(fin) == EBOOT_V048_MD5, 'final EBOOT MD5 mismatch'
+        print('  EBOOT.BIN MD5 %s%s' % (md5(fin), '' if a.no_itemC or a.no_keyboard else ' (as expected for %s)' % VERSION))
 
     if 'text' in steps:
         print('[text]'); run(env, tool('text', 'insert_text.py'))
@@ -135,7 +142,7 @@ def main():
         out = os.path.join(W, 'stage', 'X_DATA.BIN')
         repack.rebuild_afs(xdata, rep, out)
         print('  %d entries replaced -> %s (%d bytes)' % (len(rep), out, os.path.getsize(out)))
-        ref = json.load(open(os.path.join(ROOT, 'patches', 'release_v047_xdata.json')))
+        ref = json.load(open(os.path.join(ROOT, 'patches', 'release_v048_xdata.json')))
         import afs as _afs
         f, ents, _ = _afs.read(out); same = []; diff = []
         for i, (o, n) in enumerate(ents):

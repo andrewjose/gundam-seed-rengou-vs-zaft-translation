@@ -127,7 +127,7 @@ def fix_133_8():
     and the four words were in two different faces. Four 32px pieces (idou/nyuuryoku/modoru/kettei)."""
     f = '133_1'; data, pics = load(f); k = 8; p = pics[k]
     cv = gimcodec.rgba(p).copy(); before = cv.copy()
-    cv[79:102, 0:128] = 0
+    cv[82:102, 0:128] = 0            # row 82 up: rows 62-81 are the "SELECT" of the heading (v0.4.8)
     FN, SZ = 'rc', 13
     cap = baseline_of(FN, SZ)
     for i, t in enumerate(('Move', 'Enter', 'Back', 'OK')):

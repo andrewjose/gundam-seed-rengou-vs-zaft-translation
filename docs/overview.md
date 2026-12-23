@@ -22,9 +22,10 @@ in Japan. This patch turns its text into English so you can play it without read
 
 ## What it does not do (yet)
 
-- It has only been tested in the PPSSPP emulator. Versions 0.4.4–0.4.7 are for emulators only until the real-hardware
+- It has only been tested in the PPSSPP emulator. Versions 0.4.4–0.4.8 are for emulators only until the real-hardware
   step of 0.4.3 has been redone for them. A PSP without custom firmware cannot run it.
-- Battle chatter and tutorial captions work in play, but only a few of the many lines have been seen on screen.
+- Nearly all of the text has now been checked on the real game screens, but most of it by making the game show it on demand,
+  not by playing every mission.
 - Local wireless (Ad Hoc) play has not been tested.
 - The title screen's copyright line is in English since 0.4.4 (the game logo stays as it is).
 - If you continue a save from the Japanese version, names typed in Japanese letters will look wrong.
@@ -48,5 +49,7 @@ memory stick's game folder and shows up with an English name in the menu.
 - **0.4.4** smoother mission and unit texts, last Japanese messages translated, centred multiplayer messages, mission
   info that fits its box, many menu pictures tidied, English copyright line
 - **0.4.5** clearer save/load questions, Arcade phase banner, pause button list, small menu fixes
+- **0.4.8** the total result page after a campaign is readable (labels and digits were cut off), as is the LEVEL SELECT heading; pilot names on the versus loading screen
+  are no longer s p a c e d  o u t, memory-stick messages read as whole sentences
 - **0.4.7** generic pilots are called "Soldier", new name keyboard, tidy button list, English blurb on the PSP home screen
 - **0.4.6** Options and VS. SETTINGS labels tidied (Auto Save), link-battle result buttons
