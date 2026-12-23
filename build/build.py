@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the English patch v0.4.6 of Kidou Senshi Gundam SEED: Rengou vs. Z.A.F.T. Portable (ULJM05238)
+"""Build the English patch v0.4.7 of Kidou Senshi Gundam SEED: Rengou vs. Z.A.F.T. Portable (ULJM05238)
 from YOUR OWN files. Nothing from the game is stored in this repository.
 
     python3 build/build.py --iso <your ULJM05238.iso> --eboot-dump <decrypted EBOOT.BIN> --workdir work [--chd]
@@ -7,18 +7,19 @@ from YOUR OWN files. Nothing from the game is stored in this repository.
 Steps (run all, or a subset with --steps a,b,c):
   extract  copy X_DATA.BIN out of the ISO into <work>/iso/ (verifies the ISO MD5 unless --skip-md5)
   eboot    insert translations/eboot_strings.json, apply patches/eboot_v041.json  -> <work>/stage/eboot_v041.elf
-           then translations/eboot_strings_v044.json + item C (tools/vwf/itemC)   -> <work>/stage/EBOOT.BIN
+           then translations/eboot_strings_v044.json + item C (tools/vwf/itemC)   -> <work>/stage/eboot_v046.elf
+           then the v0.4.7 changes (tools/eboot/insert_v047.py)                     -> <work>/stage/EBOOT.BIN
   text     missions (AFS 174-473) + unit descriptions (AFS 172/173)                -> <work>/afs_new/
   unpack   unpack + LZ-decompress every AFS entry                                    -> <work>/xd_out/
   glyph    label models (AFS 12/140) + pilot-name glyph sheets (2,11,124,...)       -> <work>/glyph/afs/
   images   ~110 menu/HUD pictures redrawn from tools/images/specs                   -> <work>/afs_new/
   atlas    VWF glyph atlases for dialogue (AFS 1677) and tutorial (AFS 10)          -> <work>/afs_new/
-  polish   v0.4.4-v0.4.6 picture/layout rounds on top of the above (tools/images/polish) -> <work>/afs_polish/
+  polish   v0.4.4-v0.4.7 picture/layout rounds on top of the above (tools/images/polish) -> <work>/afs_polish/
   xdata    rebuild X_DATA.BIN with <work>/afs_new/ + <work>/afs_polish/ (polish wins) -> <work>/stage/X_DATA.BIN
-  iso      copy the ISO and patch X_DATA.BIN + EBOOT.BIN into the copy             -> <work>/out/*.iso
+  iso      copy the ISO and patch X_DATA.BIN, EBOOT.BIN, PIC0.PNG into the copy    -> <work>/out/*.iso
   chd      (with --chd) convert the patched ISO to CHD v5 and verify it              -> <work>/out/*.chd
 
-The EBOOT step is exact: the result is checked against the MD5 of the tested v0.4.6 EBOOT (and the v0.4.1 stage on the
+The EBOOT step is exact: the result is checked against the MD5 of the tested v0.4.7 EBOOT (and the v0.4.1 stage on the
 way). Mission and unit text are byte-exact. The graphics steps regenerate the pictures from fonts on your machine;
 they match the tested build visually but not entirely byte-for-byte (see docs/technical.md, "Reproducibility").
 """
@@ -31,7 +32,9 @@ ISO_MD5 = '0d4dd06ba223f7ff60e05d9f61483905'          # retail ULJM05238 UMD ima
 EBOOT_V041_MD5 = '1667c483ad06c3cfbe3455389aba9ce9'   # decrypted EBOOT of v0.4.1-v0.4.3 (tested in PPSSPP)
 EBOOT_V046_MD5 = 'd8de64db99dae4ad07e8cae7bbf56bd2'   # decrypted EBOOT of v0.4.4-v0.4.6 (tested in PPSSPP)
 EBOOT_V046_NOC_MD5 = 'de002b7995f74c00c501d94108b51236'   # same without item C (--no-itemC, for bisecting)
-VERSION = 'v0.4.6'
+EBOOT_V047_MD5 = 'c0331d1f7f5bb7dbc74c8551646f6375'   # v0.4.7: v0.4.6 + insert_v047.py
+EBOOT_V047_NOKB_MD5 = 'b126248d7dacf9abaa69577c19f41319'   # same with --no-keyboard
+VERSION = 'v0.4.7'
 
 def md5(path):
     h = hashlib.md5()
@@ -54,6 +57,7 @@ def main():
     ap.add_argument('--chd', action='store_true', help='also write a CHD of the patched ISO')
     ap.add_argument('--skip-md5', action='store_true', help='do not verify the input ISO MD5 (not recommended)')
     ap.add_argument('--no-itemC', action='store_true', help='leave out EBOOT item C (proportional width estimate), for bisecting')
+    ap.add_argument('--no-keyboard', action='store_true', help='keep the v0.4.6 pilot-name keyboard layout (EBOOT table and key pictures)')
     a = ap.parse_args()
     steps = a.steps.split(',') + (['chd'] if a.chd and 'chd' not in a.steps else [])
     bad = [s for s in steps if s not in STEPS]
@@ -92,10 +96,13 @@ def main():
         run(env, tool('eboot', 'insert_strings.py'), env['GSEED_EBOOT'], s1)
         run(env, tool('eboot', 'apply_patch.py'), s1, s2, os.path.join(ROOT, 'patches', 'eboot_v041.json'))
         assert md5(s2) == EBOOT_V041_MD5, 'v0.4.1 EBOOT stage MD5 mismatch'
-        run(env, tool('eboot', 'insert_v044.py'), s2, fin, *(['--no-itemC'] if a.no_itemC else []))
-        want = EBOOT_V046_NOC_MD5 if a.no_itemC else EBOOT_V046_MD5
-        assert md5(fin) == want, 'final EBOOT MD5 mismatch'
-        print('  EBOOT.BIN MD5 %s (matches the tested %s EBOOT%s)' % (want, VERSION, ' without item C' if a.no_itemC else ''))
+        s3 = os.path.join(W, 'stage', 'eboot_v046.elf')
+        run(env, tool('eboot', 'insert_v044.py'), s2, s3, *(['--no-itemC'] if a.no_itemC else []))
+        assert md5(s3) == (EBOOT_V046_NOC_MD5 if a.no_itemC else EBOOT_V046_MD5), 'v0.4.6 EBOOT stage MD5 mismatch'
+        run(env, tool('eboot', 'insert_v047.py'), s3, fin, *(['--no-keyboard'] if a.no_keyboard else []))
+        want = EBOOT_V047_NOKB_MD5 if a.no_keyboard else EBOOT_V047_MD5
+        assert a.no_itemC or md5(fin) == want, 'final EBOOT MD5 mismatch'
+        print('  EBOOT.BIN MD5 %s%s' % (md5(fin), '' if a.no_itemC else ' (as expected for %s)' % VERSION))
 
     if 'text' in steps:
         print('[text]'); run(env, tool('text', 'insert_text.py'))
@@ -114,7 +121,7 @@ def main():
     if 'atlas' in steps:
         print('[atlas]'); run(env, tool('vwf', 'atlas_vwf.py'))
     if 'polish' in steps:
-        print('[polish]'); run(env, tool('images', 'polish', 'run.py'))
+        print('[polish]'); run(env, tool('images', 'polish', 'run.py'), *(['--no-keyboard'] if a.no_keyboard else []))
 
     if 'xdata' in steps:
         print('[xdata]')
@@ -128,7 +135,7 @@ def main():
         out = os.path.join(W, 'stage', 'X_DATA.BIN')
         repack.rebuild_afs(xdata, rep, out)
         print('  %d entries replaced -> %s (%d bytes)' % (len(rep), out, os.path.getsize(out)))
-        ref = json.load(open(os.path.join(ROOT, 'patches', 'release_v046_xdata.json')))
+        ref = json.load(open(os.path.join(ROOT, 'patches', 'release_v047_xdata.json')))
         import afs as _afs
         f, ents, _ = _afs.read(out); same = []; diff = []
         for i, (o, n) in enumerate(ents):
@@ -143,6 +150,8 @@ def main():
         if not a.iso: raise SystemExit('--iso is required')
         print('  copying ISO ...'); shutil.copyfile(a.iso, out_iso)
         run(env, tool('core', 'build_iso.py'), a.iso, out_iso, os.path.join(W, 'stage', 'X_DATA.BIN'), os.path.join(W, 'stage', 'EBOOT.BIN'))
+        png = os.path.join(W, 'stage', 'PIC0.PNG')
+        run(env, tool('psp', 'pic0.py'), 'make', png); run(env, tool('psp', 'pic0.py'), 'install', out_iso, png)
         print('  -> %s' % out_iso)
 
     if 'chd' in steps:

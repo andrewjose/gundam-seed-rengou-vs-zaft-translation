@@ -1,4 +1,4 @@
-# Technical reference (v0.4.6)
+# Technical reference (v0.4.7)
 
 For ROM hackers who want to study or reproduce the work. Target: ULJM05238 (retail ISO MD5
 `0d4dd06ba223f7ff60e05d9f61483905`). Engineer-level explanations are in [engineering.md](engineering.md).
@@ -268,6 +268,19 @@ quads get four identical vertices = zero area). `check_pmf()` asserts that only 
 change. `pmfdump.py <afs>` / `pmfuse.py <afs> [tex]` list objects and quads.
 
 **Atlases**: see 4.5. `atlas_vwf.py` writes cells 0–95 only; the rest of each texture is unused by the VWF code.
+
+### 5.1 v0.4.7 (`tools/images/polish/fixes7.py`, `tools/eboot/insert_v047.py`, `tools/psp/pic0.py`)
+*Keyboard.* State object 0x08F2A560: +0x3A col, +0x3B row, +0x38 current code, +0xC0 name buffer (8 SJIS chars), +0xD3 section
+(0 = 12x5 letters, 1 = 4x5 side block, 2 = voicing keys, 3 = space, 4 = BS/ENTER), +0xD4 length. `0x0898CCB8` reads the code from
+0x08AAAB3C (file 0x2A6B90): section 0 = `[col*5+row]`, 1 = `+0x78`, 3 = `+0xA0`; columns count from the right. `0x0898CB38` looks the
+last character up in 0x08AAAADC (file 0x2A6B30, 47 u16) to allow section 2; now filled with 0xFFFF. `0x0898CC1C` = "key selectable",
+skipped keys (7,1) and (7,3); 0x0898CC38 `bne` -> `b`. Start column: 0x0898AECC, 0x0898AF30 `move a2,zero` -> `li a2,11`. The look-up
+page 0x08AB1294 (file 0x2AD2E8) is 15 cells per row; symbols use rows 0-3, columns 10-13; digits were already row 6. Widths: tables G1/G2/T18
+(file 0x1D2C10/78/E0), same indices. `kXX_2d` quads 14/15 (grey) and 4 (cyan) are coloured by vertex colour (4444).
+*Generic pilots.* Name tables hold `X #0`; `#n` -> code 0x80|n, drawn as object k72 (0x0899D4C4).
+*Test RAM.* 0x08F2DA04 own force gauge, 0x08F2DA24 enemy gauge (0 = instant win in ordinary fights; not in TARGET phases, whose kill counter is u8 0x08F2D9D3); unit HP floats at 0x092449F0 + n*0x4A20.
+*PIC0.PNG* sector 22176, slot 32,768 bytes, 25,352 used; size updated in the /PSP_GAME record.
+The square beside the CONTINUE? digit is object `over_co025` of untouched AFS 1678 (original art, not checked against the original disc).
 
 ## 6. ISO and CHD
 

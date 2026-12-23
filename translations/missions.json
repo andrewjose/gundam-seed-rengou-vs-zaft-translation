@@ -340,7 +340,7 @@
   "202": [
    "[Jachin Due Assault]",
    "Superweapon Attack Support 2",
-   "Repel Justice (Meteor)",
+   "Repel Justice (METEOR)",
    "3 allied new MS escape",
    "",
    "Any allied new MS lost",
@@ -352,7 +352,7 @@
   "203": [
    "[Jachin Due Assault]",
    "Superweapon Attack Support 1",
-   "Repel Meteor Freedom",
+   "Repel Freedom (METEOR)",
    "3 allied new MS escape",
    "",
    "Any allied new MS lost",
@@ -892,7 +892,7 @@
   "248": [
    "Orbit: Destroy Superweapon",
    "",
-   "Destroy Justice (Meteor)",
+   "Destroy Justice (METEOR)",
    "",
    "",
    "Your unit destroyed",
@@ -904,7 +904,7 @@
   "249": [
    "L4: Destroy Superweapon",
    "",
-   "Destroy Meteor Freedom",
+   "Destroy Freedom (METEOR)",
    "",
    "",
    "Your unit destroyed",
@@ -2980,7 +2980,7 @@
   "422": [
    "L4: Destroy Stolen METEOR",
    "",
-   "Destroy Justice (Meteor)",
+   "Destroy Justice (METEOR)",
    "",
    "",
    "Your unit destroyed",
@@ -2992,7 +2992,7 @@
   "423": [
    "Orbit: Destroy Stolen METEOR",
    "",
-   "Destroy Meteor Freedom",
+   "Destroy Freedom (METEOR)",
    "",
    "",
    "Your unit destroyed",
@@ -3232,7 +3232,7 @@
   "443": [
    "[PLANT Defense]",
    "Intercept the METEOR",
-   "Repel Meteor Freedom",
+   "Repel Freedom (METEOR)",
    "",
    "",
    "Providence destroyed",

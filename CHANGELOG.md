@@ -2,6 +2,22 @@
 
 All versions were tested in PPSSPP (1.20.4) on the user's PC unless noted.
 
+## v0.4.7
+- **Generic pilots** read "EA Soldier", "Orb Soldier", "ZAFT Soldier" on SELECT A PILOT and VS. SELECT (the last word was still
+  a Japanese picture): textures AFS 11_1 / 124_1 / 129_1, PMF2 `sel11_k72`, `selvs01_k72`.
+- **Pilot-name keyboard**: A-Z and a-z left to right in two blocks, digits and symbols in the green block, no kanji, no dead keys;
+  the cursor starts on A. 80-key table, look-up page, width tables and three instructions in the EBOOT; key pictures in AFS 11
+  and 130; 13 new symbols in all nine name-glyph sheets. `--no-keyboard` keeps the old key order (untested; the old kanji keys would show symbols or blanks).
+- **Result comments** that are only "..." no longer show a stray "c".
+- **Pause > Buttons**: even gaps, "+" centred, all words and labels on one line.
+- **PSP home screen blurb** (PIC0.PNG) in English (`tools/psp/pic0.py`).
+- Polish: "METEOR" everywhere in mission goals; tutorial says "Shot" like the button list; Load/Save menu "DELETE" matches LOAD / SAVE;
+  "Menu" centred on the result button; ally reply "Thanks!" in one piece; AFS 561 phase banner worded like AFS 2.
+- Made from the tested v0.4.6 image with `build/update_v046_to_v047.py`; the from-scratch route in `build.py` was extended the same
+  way but NOT run (the original disc was not at hand). ISO MD5 `f8f976d88d56c5e1f8f0ac9f9a7b0fcf`, SHA-1
+  `e4d4461f8bfd03ba0d30cab31c12ed36cc2d072d`, CRC32 `e560e987`; X_DATA MD5 `f4c434f80788adfa54c3ad05324b703b`; EBOOT MD5
+  `c0331d1f7f5bb7dbc74c8551646f6375`. Emulator only (unsigned EBOOT). Tested headlessly in PPSSPP 1.20.4.
+
 ## v0.4.6
 - **Options and VS. SETTINGS labels** (AFS 2 sub 19/20, AFS 125 sub 0/1): every row label is now one Roboto Condensed
   Bold 18 piece at the same on-screen size in both menus (was a mix of word pieces, sizes and the original "BGM"

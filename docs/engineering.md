@@ -147,6 +147,14 @@ sub-files inside an archive entry and keeps every other byte. The build step `po
 replaced the kana cells with Latin letters in all 9 copies of the sheet and pointed the name tables at full-width
 English names (one Latin letter per 2-byte cell).
 
+**The name keyboard (v0.4.7)** is three separate things that only agree by position: a picture layout (80 quads, each cutting one glyph
+from the sheet), a table in the executable with the character each key types, and the cursor code. The original counts columns from the
+right, because Japanese is read that way. We kept every key where it was and changed what is on it: the picture and the table are generated
+from one file (`translations/keyboard.json`), so they cannot disagree. Three instructions changed: the start column (two places) and a
+special case that skipped two dead keys. The voicing keys (which turn *ka* into *ga*) appear only when the last typed letter is in a small
+list; that list was filled with a value no letter has. Trade-off: symbols such as "&" now live where kanji were, so a name typed with
+kanji in the Japanese version shows symbols or blanks.
+
 ## 5. Putting it back on the disc
 
 The rebuilt archive can be larger than the original because recompressed files change size. The ISO filesystem

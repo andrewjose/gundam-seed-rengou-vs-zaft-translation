@@ -1,4 +1,4 @@
-# Gundam SEED: Rengou vs. Z.A.F.T. Portable — English fan translation (v0.4.6)
+# Gundam SEED: Rengou vs. Z.A.F.T. Portable — English fan translation (v0.4.7)
 
 An English translation patch for the Japanese PSP game **Kidou Senshi Gundam SEED: Rengou vs. Z.A.F.T. Portable**
 (game ID **ULJM05238**), built from your own copy of the game.
@@ -9,7 +9,7 @@ from your own legally obtained copy and stays in the git-ignored `work/` folder.
 
 | | |
 |---|---|
-| Status | v0.4.6 — playable start to finish in **PPSSPP** (emulator only: v0.4.4+ use the unsigned EBOOT; the v0.4.3 signing step for CFW/HEN PSP and Vita has to be rerun) |
+| Status | v0.4.7 — playable start to finish in **PPSSPP** (emulator only: v0.4.4+ use the unsigned EBOOT; the v0.4.3 signing step for CFW/HEN PSP and Vita has to be rerun) |
 | Translated | 300 mission files (names, objectives, briefings), 257 unit descriptions, ~1000 EBOOT strings (menus, memory-stick messages, network text, battle dialogue, tutorial captions, unit/pilot names), ~113 menu/HUD pictures plus the v0.4.4–v0.4.6 polish (help bars, Options, VS. SETTINGS, Pause > Buttons, ad hoc lobby and link screens as whole English sentences, English copyright line), select-screen label models |
 | Engine work | proportional font for the system text renderer, variable-width text for name tags, pilot-select names, message boxes, battle dialogue and tutorial captions, real-width centring/fitting for the mission info panel and network/lobby messages (item C) |
 
@@ -73,7 +73,7 @@ without item C (for bisecting a display problem).
 
 | Step | Automated | Reproduces the released v0.4.6 build |
 |---|---|---|
-| EBOOT (strings + all code patches) | yes | **byte-exact** — checked against MD5 `d8de64db99dae4ad07e8cae7bbf56bd2` (v0.4.1 stage `1667c483…` on the way) |
+| EBOOT (strings + all code patches) | yes | **byte-exact** — checked against MD5 `c0331d1f7f5bb7dbc74c8551646f6375` (v0.4.6 stage `d8de64db99dae4ad07e8cae7bbf56bd2`) (v0.4.1 stage `1667c483…` on the way) |
 | Mission text (AFS 174–473), unit text AFS 172/173 | yes | byte-exact |
 | Label models (AFS 12, 140), pilot-name glyph sheets (AFS 2, 11, 124, 129, 130, 134, 135, 137, 138) | yes | byte-exact (with the font versions above) |
 | ~113 menu/HUD pictures, glyph bases and the v0.4.4–v0.4.6 polish rounds | yes | 1,723 of 1,737 archive entries byte-exact; 13 picture entries differ in a few anti-aliased pixels (≤ 1.8 % of one picture) because the tested build was made in incremental passes; the xdata step prints the comparison. The X_DATA MD5 is therefore not reproduced (docs/technical.md §7) |
@@ -81,6 +81,12 @@ without item C (for bisecting a display problem).
 | Dumping the decrypted EBOOT | **manual** (PPSSPP) | — |
 | Playtesting | **manual** | — |
 | Re-signing the EBOOT, English XMB title, EBOOT.PBP | yes, as a post-step (`tools/psp/psp_hw.py`, needs sign_np) | v0.4.3 only; not rerun on the v0.4.4+ EBOOT yet |
+
+### From a finished v0.4.6 image
+
+`python3 build/update_v046_to_v047.py v046.iso out.iso --workdir work` applies only the v0.4.7 changes. This is how the tested v0.4.7
+was made (ISO MD5 `f8f976d88d56c5e1f8f0ac9f9a7b0fcf`); the full `build.py` run has not been repeated for v0.4.7 yet.
+`--no-keyboard` (both scripts) keeps the v0.4.6 key order (untested; its kanji keys would show symbols or blanks).
 
 ### Real PSP / Vita (optional)
 
@@ -133,15 +139,15 @@ tools/psp               PARAM.SFO title, EBOOT signing and EBOOT.PBP packaging (
 scripts/                fetch_fonts.sh, scrub_check.sh (pre-publish check)
 ```
 
-## Known issues (v0.4.6)
+## Known issues (v0.4.7)
 
-- **Emulator only:** v0.4.4–v0.4.6 were built and tested with the unsigned decrypted EBOOT. Rerunning the v0.4.3
+- **Emulator only:** v0.4.4–v0.4.7 were built and tested with the unsigned decrypted EBOOT. Rerunning the v0.4.3
   signing / EBOOT.PBP step (`tools/psp/psp_hw.py`) on the v0.4.6 EBOOT has not been done or tested yet.
 
 - Real hardware not tested yet: the signed ISO and EBOOT.PBP boot in PPSSPP; reports from CFW/HEN PSPs and Vita
   Adrenaline are welcome. A PSP on stock firmware cannot run them.
-- Battle dialogue and tutorial captions were verified in an emulated harness and previews but have not been
-  seen in actual play yet.
+- Battle dialogue (the comments on the result screen) and tutorial captions (attract demo) have been seen in play; most of the ~690
+  lines were only read from the file.
 - Ad Hoc multiplayer untested.
 - Unit/pilot name tags are limited to 8 characters, so some names are abbreviated.
 - Saves made with the Japanese version show wrong letters in player names entered in kana.
